@@ -42,6 +42,6 @@ module.exports = async (req, res) => {
     }
     res.status(503).json({ error: "Busy, try again" });
   } catch (e) {
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: "Server error: " + e.message });
   }
 };
