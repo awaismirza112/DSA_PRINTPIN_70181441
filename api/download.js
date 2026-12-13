@@ -28,6 +28,6 @@ module.exports = async (req, res) => {
     }
     res.json({ settings: meta.settings, files });
   } catch (e) {
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: "Server error: " + e.message });
   }
 };
