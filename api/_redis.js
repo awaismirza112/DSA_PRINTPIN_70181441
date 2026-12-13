@@ -1,13 +1,17 @@
-const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+// Finds the database variables whatever prefix Vercel gave them
+const env = process.env;
+const find = re => Object.keys(env).find(k => re.test(k) && !/READ_ONLY/.test(k));
+const URL_ = env[find(/REST_(API_)?URL$/)];
+const TOKEN = env[find(/REST_(API_)?TOKEN$/)];
 
 module.exports = async function redis(...cmd) {
+  if (!URL_ || !TOKEN) throw new Error("Database not connected: no REST URL/TOKEN environment variables found");
   const r = await fetch(URL_, {
     method: "POST",
     headers: { Authorization: `Bearer ${TOKEN}` },
     body: JSON.stringify(cmd),
   });
   const j = await r.json();
-  if (j.error) throw new Error(j.error);
+  if (j.error) throw new Error("Redis: " + j.error);
   return j.result;
 };
